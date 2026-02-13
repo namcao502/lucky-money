@@ -2,7 +2,6 @@
   <header class="room-list-header">
     <h1 class="title">{{ t.roomList.title }}</h1>
     <div class="title-underline"></div>
-    <button type="button" class="btn-back" (click)="goHome()">{{ t.roomList.btnBack }}</button>
   </header>
 
   <div class="room-list-content">
@@ -65,6 +64,7 @@
   }
 
   <footer class="room-list-footer">
+    <button type="button" class="btn-back" (click)="goHome()">{{ t.roomList.btnBack }}</button>
     <p class="footer-text">{{ t.common.footer }}</p>
   </footer>
 </div>

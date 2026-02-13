@@ -12,7 +12,7 @@ $red-deep: #8b0000;
 // --- Header ---
 .header {
   text-align: center;
-  padding-bottom: 2px;
+  padding-bottom: 24px;
 }
 
 .header-deco {
@@ -666,8 +666,9 @@ $red-deep: #8b0000;
 
 @media (max-width: 600px) {
   .envelope-grid {
-    grid-template-columns: repeat(2, 200px);
-    gap: 16px;
+    grid-template-columns: repeat(2, 165px);
+    grid-auto-rows: 220px;
+    gap: 14px;
   }
 
   .title {

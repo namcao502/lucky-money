@@ -39,6 +39,9 @@ export class ConfettiService {
   private looping = false;
   private loopTimer: ReturnType<typeof setTimeout> | null = null;
   private audioContext: AudioContext | null = null;
+  /** When true, no new waves are scheduled and animation can pause (e.g. tab hidden). */
+  private ambientPaused = false;
+  private visibilityBound = false;
 
   burst(x: number, y: number): void {
     this.createCanvas();
@@ -63,14 +66,38 @@ export class ConfettiService {
   startAmbientFireworks(): void {
     this.createCanvas();
     this.ensureAudioContext();
+    this.setupVisibilityListener();
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.looping = true;
-    for (let i = 0; i < 3; i++) {
+    this.ambientPaused = false;
+    for (let i = 0; i < 6; i++) {
       setTimeout(() => this.launchRocket(w, h), i * 400);
     }
     this.scheduleNextWave();
     this.startAnimation();
+  }
+
+  private setupVisibilityListener(): void {
+    if (this.visibilityBound || typeof document.hidden === 'undefined') return;
+    this.visibilityBound = true;
+    document.addEventListener('visibilitychange', () => this.onVisibilityChange());
+  }
+
+  private onVisibilityChange(): void {
+    if (document.hidden) {
+      this.ambientPaused = true;
+      if (this.loopTimer) {
+        clearTimeout(this.loopTimer);
+        this.loopTimer = null;
+      }
+      // Keep animation running; browser will throttle rAF when tab is in background
+    } else {
+      this.ambientPaused = false;
+      if (this.looping) {
+        this.scheduleNextWave();
+      }
+    }
   }
 
   stop(): void {
@@ -82,14 +109,14 @@ export class ConfettiService {
   }
 
   private scheduleNextWave(): void {
-    if (!this.looping) return;
+    if (!this.looping || this.ambientPaused) return;
 
     this.loopTimer = setTimeout(() => {
-      if (!this.looping) return;
+      if (!this.looping || this.ambientPaused) return;
 
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const count = 2 + Math.floor(Math.random() * 3);
+      const count = 4 + Math.floor(Math.random() * 5);
       for (let i = 0; i < count; i++) {
         setTimeout(() => this.launchRocket(w, h), i * 120);
       }
@@ -400,8 +427,9 @@ export class ConfettiService {
       ctx.restore();
     }
 
-    // Keep running if looping or still has stuff to draw
-    if (this.looping || this.particles.length > 0 || this.rockets.length > 0) {
+    // Keep running if looping or still has stuff to draw (browser throttles rAF when tab hidden)
+    const hasWork = this.looping || this.particles.length > 0 || this.rockets.length > 0;
+    if (hasWork) {
       requestAnimationFrame(() => this.tick());
     } else {
       this.running = false;

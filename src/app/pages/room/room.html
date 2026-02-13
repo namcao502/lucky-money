@@ -63,19 +63,6 @@
     </div>
     </div>
 
-    <!-- Envelope grid -->
-    <div class="envelope-grid-wrapper">
-      <div class="envelope-grid">
-      @for (envelope of envelopes(); track envelope.id) {
-        <app-envelope
-          [data]="envelope"
-          [disabled]="hasOpened()"
-          (opened)="onEnvelopeOpened($event)"
-        />
-      }
-      </div>
-    </div>
-
     <!-- Leaderboard -->
     <div class="leaderboard leaderboard--deco">
       <h2 class="leaderboard-title">{{ t.room.leaderboardTitle }}</h2>
@@ -93,6 +80,19 @@
             </span>
           </div>
         }
+      </div>
+    </div>
+
+    <!-- Envelope grid -->
+    <div class="envelope-grid-wrapper">
+      <div class="envelope-grid">
+      @for (envelope of envelopes(); track envelope.id) {
+        <app-envelope
+          [data]="envelope"
+          [disabled]="hasOpened()"
+          (opened)="onEnvelopeOpened($event)"
+        />
+      }
       </div>
     </div>
 
