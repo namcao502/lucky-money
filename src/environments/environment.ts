@@ -1,11 +1,11 @@
 export const environment = {
   firebase: {
-    apiKey: 'YOUR_API_KEY',
-    authDomain: 'YOUR_PROJECT.firebaseapp.com',
+    apiKey: 'AIzaSyAYQPfOkciYOwZouuP57NKK6iXWJugRohE',
+    authDomain: 'luckymoney-39320.firebaseapp.com',
     databaseURL: 'https://luckymoney-39320-default-rtdb.firebaseio.com',
-    projectId: 'YOUR_PROJECT',
-    storageBucket: 'YOUR_PROJECT.appspot.com',
-    messagingSenderId: 'YOUR_SENDER_ID',
-    appId: 'YOUR_APP_ID',
+    projectId: 'luckymoney-39320',
+    storageBucket: 'luckymoney-39320.firebasestorage.app',
+    messagingSenderId: '35507721805',
+    appId: '1:35507721805:web:40fe136fe5f33ff6962e04',
   },
 };

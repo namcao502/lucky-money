@@ -1,0 +1,26 @@
+<div class="login-page">
+  <div class="login-header">
+    <h1 class="title">{{ t.common.title }}</h1>
+    <div class="title-underline"></div>
+    <p class="subtitle">{{ t.auth.subtitle }}</p>
+  </div>
+
+  <div class="login-card">
+    <button
+      type="button"
+      class="btn-google"
+      (click)="signInWithGoogle()"
+      [disabled]="loading()"
+    >
+      <span class="btn-google-icon"></span>
+      {{ loading() ? t.auth.signingIn : t.auth.signInWithGoogle }}
+    </button>
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </div>
+
+  <footer class="login-footer">
+    <p class="login-footer-text">{{ t.common.footer }}</p>
+  </footer>
+</div>

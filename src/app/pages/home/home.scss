@@ -44,6 +44,64 @@ $red-deep: #8b0000;
   box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
 }
 
+// --- Year of the Horse: multiple horses running ---
+.horse-strip {
+  width: 100%;
+  max-width: 100%;
+  height: 56px;
+  margin-top: 16px;
+  overflow: hidden;
+  position: relative;
+}
+
+.horse-strip-inner {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  height: 100%;
+  width: max-content;
+  animation: horse-run 14s linear infinite;
+}
+
+.horse-emoji {
+  font-size: 2.5rem;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.5));
+  animation: horse-gallop 0.5s ease-in-out infinite;
+}
+
+.horse-emoji--1 { animation-delay: 0s; }
+.horse-emoji--2 { animation-delay: 0.1s; }
+.horse-emoji--3 { animation-delay: 0.2s; }
+.horse-emoji--4 { animation-delay: 0.3s; }
+.horse-emoji--5 { animation-delay: 0.4s; }
+
+// Move by half the content width so the duplicate row creates a seamless loop
+@keyframes horse-run {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes horse-gallop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.welcome-msg {
+  font-size: 1.05rem;
+  color: $gold-light;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  opacity: 0.95;
+
+  strong {
+    color: $gold;
+    font-weight: 700;
+    text-shadow: 0 0 12px rgba(255, 215, 0, 0.25);
+  }
+}
+
 .subtitle {
   font-size: 1rem;
   color: $gold-light;
@@ -72,8 +130,12 @@ $red-deep: #8b0000;
   transition: transform 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
   color: #fff;
   font-family: inherit;
+  text-decoration: none;
+  text-align: center;
   position: relative;
   overflow: visible;
+  appearance: none;
+  -webkit-appearance: none;
 
   &::before {
     content: '';
@@ -83,10 +145,10 @@ $red-deep: #8b0000;
     right: 0;
     height: 3px;
     background: linear-gradient(90deg, transparent, $gold, transparent);
+    border-radius: 16px 16px 0 0;
     opacity: 0.5;
   }
 
-  /* Corner brackets */
   &::after {
     content: '';
     position: absolute;
@@ -205,6 +267,18 @@ $red-deep: #8b0000;
   }
 }
 
+.field-textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.field-hint {
+  font-size: 0.75rem;
+  color: $gold-light;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
 .room-code-input {
   text-transform: uppercase;
   font-size: 1.4rem;
@@ -214,10 +288,11 @@ $red-deep: #8b0000;
 }
 
 .error {
-  color: #ff6b6b;
+  color: $gold-light;
   font-size: 0.85rem;
   margin-bottom: 12px;
   text-align: center;
+  text-shadow: 0 0 10px rgba(255, 236, 139, 0.5);
 }
 
 // --- Buttons ---
@@ -287,6 +362,34 @@ $red-deep: #8b0000;
   font-size: 1.2rem;
   color: $gold-light;
   opacity: 0.85;
+}
+
+.home-footer .sign-out-btn {
+  margin-top: 12px;
+  padding: 10px 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: $gold-light;
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid rgba($gold, 0.4);
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  text-shadow: 0 0 12px rgba(255, 215, 0, 0.2);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 0.2s, color 0.2s, background 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    color: $gold;
+    border-color: rgba($gold, 0.7);
+    background: rgba(0, 0, 0, 0.35);
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.25),
+      0 0 20px rgba(255, 215, 0, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
 }
 
 @media (max-width: 600px) {

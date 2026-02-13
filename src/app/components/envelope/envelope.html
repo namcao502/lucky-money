@@ -11,17 +11,17 @@
       <div class="envelope-flap"></div>
       <div class="envelope-body">
         <div class="seal"></div>
-        <div class="fu-character">Tết</div>
+        <div class="fu-character">{{ t.envelope.sealLabel }}</div>
         <div class="envelope-bottom-decoration"></div>
       </div>
     </div>
 
     <!-- Back face (opened) -->
     <div class="envelope-back">
-      <span class="opened-badge" aria-hidden="true">Đã mở</span>
+      <span class="opened-badge" aria-hidden="true">{{ t.envelope.openedBadge }}</span>
       <div class="amount-display">
         <span class="amount-value">{{ formatAmount(data().amount) }}</span>
-        <span class="amount-currency">VND</span>
+        <span class="amount-currency">{{ t.envelope.currency }}</span>
         <div class="amount-display-footer">
           @if (data().openedBy) {
             <span class="opened-by">{{ data().openedBy }}</span>

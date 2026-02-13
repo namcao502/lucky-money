@@ -1,36 +1,51 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { APP_TEXT } from '../../constants/app-text';
+import { AuthService } from '../../services/auth.service';
 import { RoomService } from '../../services/room.service';
 
 const LAST_ROOM_CODE_KEY = 'luckMoneyLastRoomCode';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class HomePage implements OnInit {
   private router = inject(Router);
+  private auth = inject(AuthService);
   private roomService = inject(RoomService);
 
-  protected mode = signal<'menu' | 'create' | 'join'>('menu');
+  protected mode = signal<'menu' | 'create'>('menu');
+  protected roomName = signal('');
   protected hostName = signal('');
   protected envelopeCount = signal(16);
-  protected joinCode = signal('');
-  protected joinName = signal('');
+  protected amountsInput = signal('');
   protected error = signal('');
   protected loading = signal(false);
+  protected readonly t = APP_TEXT;
+  protected readonly envelopeOptions = Array.from({ length: 10 }, (_, i) => (i + 1) * 2); // 2, 4, 6, ..., 20
 
-  ngOnInit(): void {
-    const last = localStorage.getItem(LAST_ROOM_CODE_KEY);
-    if (last) this.joinCode.set(last);
+  protected get displayName(): string {
+    return this.auth.displayName;
   }
 
-  selectMode(mode: 'create' | 'join'): void {
+  ngOnInit(): void {
+    const name = this.auth.displayName;
+    if (name) this.hostName.set(name);
+  }
+
+  selectMode(mode: 'menu' | 'create'): void {
     this.mode.set(mode);
     this.error.set('');
+    if (mode === 'create' && !this.hostName()) this.hostName.set(this.auth.displayName);
+  }
+
+  async signOut(): Promise<void> {
+    await this.auth.signOut();
+    this.router.navigate(['/login']);
   }
 
   private saveLastRoomCode(code: string): void {
@@ -44,48 +59,50 @@ export class HomePage implements OnInit {
 
   async createRoom(): Promise<void> {
     const name = this.hostName().trim();
-    if (!name) {
-      this.error.set('Vui long nhap ten cua ban');
+    const roomName = this.roomName().trim();
+    if (!roomName) {
+      this.error.set(this.t.home.errorEnterRoomName);
       return;
+    }
+    if (!name) {
+      this.error.set(this.t.home.errorEnterName);
+      return;
+    }
+
+    const count = this.envelopeCount();
+    const raw = this.amountsInput().trim();
+    let amounts: number[] | undefined;
+    if (raw) {
+      const parsed = raw
+        .split(/[,，\s]+/)
+        .map((s) => parseInt(s.trim(), 10))
+        .filter((n) => !Number.isNaN(n) && n > 0);
+      if (parsed.length !== count) {
+        this.error.set(this.t.home.errorAmountCountMismatch(count));
+        return;
+      }
+      if (parsed.some((n) => Number.isNaN(n) || n <= 0)) {
+        this.error.set(this.t.home.errorInvalidAmount);
+        return;
+      }
+      amounts = parsed;
     }
 
     this.loading.set(true);
     this.error.set('');
 
     try {
-      const code = await this.roomService.createRoom(this.envelopeCount(), name);
+      const code = await this.roomService.createRoom(count, name, roomName, amounts);
       this.saveLastRoomCode(code);
       this.router.navigate(['/room', code]);
-    } catch {
-      this.error.set('Khong the tao phong. Vui long thu lai.');
+    } catch (e) {
+      this.error.set(
+        e instanceof Error && e.message === 'ROOM_NAME_EXISTS'
+          ? this.t.home.errorRoomNameExists
+          : this.t.home.errorCreateRoom
+      );
       this.loading.set(false);
     }
   }
 
-  async joinRoom(): Promise<void> {
-    const code = this.joinCode().trim().toUpperCase();
-    const name = this.joinName().trim();
-
-    if (!code || !name) {
-      this.error.set('Vui long nhap ma phong va ten');
-      return;
-    }
-
-    this.loading.set(true);
-    this.error.set('');
-
-    try {
-      const success = await this.roomService.joinRoom(code, name);
-      if (success) {
-        this.saveLastRoomCode(code);
-        this.router.navigate(['/room', code]);
-      } else {
-        this.error.set('Khong tim thay phong. Kiem tra lai ma phong.');
-        this.loading.set(false);
-      }
-    } catch {
-      this.error.set('Khong the vao phong. Vui long thu lai.');
-      this.loading.set(false);
-    }
-  }
 }

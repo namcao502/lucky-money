@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 48" fill="none">
+  <!-- Running horse silhouette. Replace with a CC0/PD SVG from FreeSVG.org, SVG Repo, or Public Domain Vectors if you prefer another design. -->
+  <g fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M12 28c0-2 4-6 14-6 8 0 14 3 18 8 2 2 4 6 4 10 0 4-2 8-6 10-2 1-8 2-14 2-6 0-12-2-16-6-2-2-2-6 0-8z" fill="currentColor" stroke="none"/>
+    <ellipse cx="52" cy="22" rx="10" ry="12" fill="currentColor" stroke="none"/>
+    <path d="M58 14 L62 8 L60 16 Z" fill="currentColor" stroke="none"/>
+    <path d="M18 38 L18 44 M26 36 L26 44 M44 36 L44 44 M52 34 L52 44" stroke="currentColor" fill="none" stroke-width="3"/>
+  </g>
+</svg>

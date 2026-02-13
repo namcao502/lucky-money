@@ -1,4 +1,5 @@
 import { Component, input, output, signal, inject } from '@angular/core';
+import { APP_TEXT } from '../../constants/app-text';
 import { ConfettiService } from '../../services/confetti.service';
 import { EnvelopeData } from '../../services/room.service';
 
@@ -15,6 +16,7 @@ export class EnvelopeComponent {
   opened = output<number>();
 
   protected isFlipping = signal(false);
+  protected readonly t = APP_TEXT;
 
   open(event: MouseEvent): void {
     if (this.data().isOpened || this.isFlipping() || this.disabled()) return;

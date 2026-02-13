@@ -63,10 +63,27 @@ $red-deep: #8b0000;
 
 .room-info {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
   margin-top: 12px;
+}
+
+.room-name-label,
+.room-code-label {
+  font-size: 0.75rem;
+  color: $gold-light;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.8;
+}
+
+.room-name-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: $gold;
+  text-align: center;
 }
 
 .room-label {
@@ -274,6 +291,16 @@ $red-deep: #8b0000;
 }
 
 // --- Stats ---
+.room-name-banner {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: $gold;
+  text-align: center;
+  margin: 0 0 8px;
+  text-shadow: 0 0 12px rgba(255, 215, 0, 0.35);
+  letter-spacing: 1px;
+}
+
 .stats-wrap {
   width: 100%;
   display: flex;
@@ -513,9 +540,15 @@ $red-deep: #8b0000;
 }
 
 // --- Buttons ---
+.host-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
 .reset-btn {
-  display: block;
-  margin: 24px auto 0;
   padding: 14px 48px;
   font-family: 'Be Vietnam Pro', sans-serif;
   font-size: 1.1rem;
@@ -560,6 +593,68 @@ $red-deep: #8b0000;
   color: $gold-light;
   padding: 48px 0;
   font-size: 1.1rem;
+}
+
+// --- Delete confirm modal ---
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.confirm-modal {
+  background: color.adjust($red-deep, $lightness: 5%);
+  border: 2px solid rgba($gold, 0.5);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 360px;
+  width: 100%;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.confirm-title {
+  margin: 0 0 20px;
+  font-size: 1.05rem;
+  color: $gold-light;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.confirm-btn {
+  padding: 10px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: filter 0.2s, border-color 0.2s;
+
+  &--cancel {
+    background: rgba(255, 255, 255, 0.1);
+    color: $gold-light;
+    border: 1px solid rgba($gold, 0.4);
+  }
+
+  &--delete {
+    background: rgba(180, 0, 0, 0.6);
+    color: #fff;
+    border: 1px solid rgba(255, 100, 100, 0.5);
+  }
+
+  &:hover {
+    filter: brightness(1.1);
+  }
 }
 
 // --- Responsive ---

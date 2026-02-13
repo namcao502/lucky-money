@@ -59,6 +59,20 @@ export class ConfettiService {
     this.startAnimation();
   }
 
+  /** Start ambient fireworks (rockets only, no initial burst). Call stop() when leaving the page. */
+  startAmbientFireworks(): void {
+    this.createCanvas();
+    this.ensureAudioContext();
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this.looping = true;
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => this.launchRocket(w, h), i * 400);
+    }
+    this.scheduleNextWave();
+    this.startAnimation();
+  }
+
   stop(): void {
     this.looping = false;
     if (this.loopTimer) {

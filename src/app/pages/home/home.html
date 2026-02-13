@@ -1,40 +1,68 @@
 <div class="home">
   <div class="home-header">
     <span class="deco deco-left">◆</span>
-    <h1 class="title">Chúc Mừng Năm Mới</h1>
+    <h1 class="title">{{ t.common.title }}</h1>
     <span class="deco deco-right">◆</span>
   </div>
   <div class="title-underline"></div>
-  <p class="subtitle">Lì xì online - Mở bao lì xì cùng bạn bè!</p>
+  <!-- Year of the Horse: endless running horses (duplicated row for seamless loop) -->
+  <div class="horse-strip" aria-hidden="true">
+    <div class="horse-strip-inner">
+      <span class="horse-emoji horse-emoji--1">🐴</span>
+      <span class="horse-emoji horse-emoji--2">🐴</span>
+      <span class="horse-emoji horse-emoji--3">🐴</span>
+      <span class="horse-emoji horse-emoji--4">🐴</span>
+      <span class="horse-emoji horse-emoji--5">🐴</span>
+      <span class="horse-emoji horse-emoji--1">🐴</span>
+      <span class="horse-emoji horse-emoji--2">🐴</span>
+      <span class="horse-emoji horse-emoji--3">🐴</span>
+      <span class="horse-emoji horse-emoji--4">🐴</span>
+      <span class="horse-emoji horse-emoji--5">🐴</span>
+    </div>
+  </div>
+  <p class="welcome-msg">{{ t.home.welcome }}, <strong>{{ displayName }}</strong>!</p>
+  <p class="subtitle">{{ t.home.subtitle }}</p>
 
   <!-- Main menu -->
   @if (mode() === 'menu') {
     <div class="card-group">
       <button class="action-card" (click)="selectMode('create')">
         <span class="card-icon">🧧</span>
-        <span class="card-title">Tạo phòng</span>
-        <span class="card-desc">Tạo phòng lì xì và mời bạn bè</span>
+        <span class="card-title">{{ t.home.cardCreateRoom }}</span>
+        <span class="card-desc">{{ t.home.cardCreateRoomDesc }}</span>
       </button>
 
-      <button class="action-card" (click)="selectMode('join')">
-        <span class="card-icon">🎊</span>
-        <span class="card-title">Vào phòng</span>
-        <span class="card-desc">Nhập mã phòng để nhận lì xì</span>
-      </button>
+      <a class="action-card" routerLink="/rooms">
+        <span class="card-icon">📋</span>
+        <span class="card-title">{{ t.home.cardRoomList }}</span>
+        <span class="card-desc">{{ t.home.cardRoomListDesc }}</span>
+      </a>
     </div>
   }
 
   <!-- Create room form -->
   @if (mode() === 'create') {
     <div class="form-card form-card--deco">
-      <h2 class="form-title">Tạo phòng lì xì</h2>
+      <h2 class="form-title">{{ t.home.formCreateTitle }}</h2>
 
       <label class="field">
-        <span class="field-label">Tên của bạn</span>
+        <span class="field-label">{{ t.home.labelRoomName }}</span>
         <input
           type="text"
           class="field-input"
-          placeholder="Nhập tên..."
+          [placeholder]="t.home.placeholderRoomName"
+          [ngModel]="roomName()"
+          (ngModelChange)="roomName.set($event)"
+          maxlength="40"
+        />
+      </label>
+
+      <label class="field">
+        <span class="field-label">{{ t.home.labelYourName }}</span>
+        <input
+          type="text"
+          class="field-input"
+          [placeholder]="t.home.placeholderName"
           [ngModel]="hostName()"
           (ngModelChange)="hostName.set($event)"
           maxlength="20"
@@ -42,69 +70,38 @@
       </label>
 
       <label class="field">
-        <span class="field-label">Số bao lì xì</span>
+        <span class="field-label">{{ t.home.labelEnvelopeCount }}</span>
         <select
           class="field-input"
           [ngModel]="envelopeCount()"
           (ngModelChange)="envelopeCount.set(+$event)"
         >
-          <option [value]="8">8 bao</option>
-          <option [value]="12">12 bao</option>
-          <option [value]="16">16 bao</option>
-          <option [value]="20">20 bao</option>
+          @for (n of envelopeOptions; track n) {
+            <option [value]="n">{{ t.home.optionEnvelopes(n) }}</option>
+          }
         </select>
       </label>
 
+      <label class="field">
+        <span class="field-label">{{ t.home.labelEnvelopeAmounts }}</span>
+        <textarea
+          class="field-input field-textarea"
+          [placeholder]="t.home.placeholderEnvelopeAmounts"
+          [ngModel]="amountsInput()"
+          (ngModelChange)="amountsInput.set($event)"
+          rows="3"
+        ></textarea>
+        <span class="field-hint">Để trống sẽ dùng số tiền ngẫu nhiên.</span>
+      </label>
+
       @if (error()) {
         <p class="error">{{ error() }}</p>
       }
 
       <div class="form-actions">
-        <button class="btn btn-secondary" (click)="goBack()">Quay lại</button>
+        <button class="btn btn-secondary" (click)="goBack()">{{ t.home.btnBack }}</button>
         <button class="btn btn-primary" (click)="createRoom()" [disabled]="loading()">
-          @if (loading()) { Đang tạo... } @else { Tạo phòng }
-        </button>
-      </div>
-    </div>
-  }
-
-  <!-- Join room form -->
-  @if (mode() === 'join') {
-    <div class="form-card form-card--deco">
-      <h2 class="form-title">Vào phòng</h2>
-
-      <label class="field">
-        <span class="field-label">Mã phòng</span>
-        <input
-          type="text"
-          class="field-input room-code-input"
-          placeholder="VD: ABC123"
-          [ngModel]="joinCode()"
-          (ngModelChange)="joinCode.set($event)"
-          maxlength="6"
-        />
-      </label>
-
-      <label class="field">
-        <span class="field-label">Tên của bạn</span>
-        <input
-          type="text"
-          class="field-input"
-          placeholder="Nhập tên..."
-          [ngModel]="joinName()"
-          (ngModelChange)="joinName.set($event)"
-          maxlength="20"
-        />
-      </label>
-
-      @if (error()) {
-        <p class="error">{{ error() }}</p>
-      }
-
-      <div class="form-actions">
-        <button class="btn btn-secondary" (click)="goBack()">Quay lại</button>
-        <button class="btn btn-primary" (click)="joinRoom()" [disabled]="loading()">
-          @if (loading()) { Đang vào... } @else { Vào phòng }
+          @if (loading()) { {{ t.home.btnCreating }} } @else { {{ t.home.btnCreateRoom }} }
         </button>
       </div>
     </div>
@@ -112,7 +109,8 @@
 
   <footer class="home-footer">
     <span class="home-footer-line"></span>
-    <p class="home-footer-text">Chúc mừng năm mới — Lì xì vui vẻ</p>
+    <p class="home-footer-text">{{ t.common.footer }}</p>
     <span class="home-footer-line"></span>
+    <button type="button" class="sign-out-btn" (click)="signOut()" [attr.aria-label]="t.auth.signOut">{{ t.auth.signOut }}</button>
   </footer>
 </div>

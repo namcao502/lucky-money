@@ -1,0 +1,70 @@
+<div class="room-list-page">
+  <header class="room-list-header">
+    <h1 class="title">{{ t.roomList.title }}</h1>
+    <div class="title-underline"></div>
+    <button type="button" class="btn-back" (click)="goHome()">{{ t.roomList.btnBack }}</button>
+  </header>
+
+  <div class="room-list-content">
+    @if (rooms().length === 0) {
+      <p class="empty">{{ t.roomList.empty }}</p>
+    } @else {
+      <div class="room-cards">
+        @for (item of rooms(); track item.code) {
+          <div class="room-card" [class.all-opened]="item.entry.allOpened">
+            <div class="room-card-name">{{ item.entry.roomName || item.code }}</div>
+            <div class="room-card-meta">
+              <span class="meta-label">{{ t.roomList.host }}</span>
+              <span class="meta-value">{{ item.entry.hostDisplayName }}</span>
+            </div>
+            <div class="room-card-meta">
+              <span class="meta-label">{{ t.roomList.envelopes }}</span>
+              <span class="meta-value">{{ item.entry.openedCount }} / {{ item.entry.envelopeCount }}</span>
+            </div>
+            <div class="room-card-actions">
+              @if (!item.entry.allOpened) {
+                <button
+                  type="button"
+                  class="btn-join"
+                  (click)="joinRoom(item.code)"
+                  [disabled]="loading() === item.code"
+                >
+                  {{ loading() === item.code ? t.roomList.loading : t.roomList.btnJoin }}
+                </button>
+              } @else {
+                <span class="badge-done">Đã mở hết</span>
+              }
+              @if (isMyRoom(item.entry)) {
+                <button
+                  type="button"
+                  class="btn-delete-room"
+                  (click)="openDeleteConfirm(item.code, item.entry)"
+                  [disabled]="deletingCode() === item.code"
+                >
+                  {{ deletingCode() === item.code ? '...' : t.roomList.btnDeleteRoom }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Delete confirm modal -->
+  @if (pendingDelete()) {
+    <div class="confirm-backdrop" (click)="closeDeleteConfirm()" role="button" tabindex="0" (keydown.escape)="closeDeleteConfirm()">
+      <div class="confirm-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title">
+        <h3 id="confirm-delete-title" class="confirm-title">{{ t.roomList.deleteRoomConfirm }}</h3>
+        <div class="confirm-actions">
+          <button type="button" class="confirm-btn confirm-btn--cancel" (click)="closeDeleteConfirm()">{{ t.roomList.cancelBtn }}</button>
+          <button type="button" class="confirm-btn confirm-btn--delete" (click)="confirmDelete()">{{ t.roomList.confirmDeleteBtn }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <footer class="room-list-footer">
+    <p class="footer-text">{{ t.common.footer }}</p>
+  </footer>
+</div>

@@ -1,6 +1,7 @@
 import { Component, inject, computed, OnInit, OnDestroy, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EnvelopeComponent } from '../../components/envelope/envelope';
+import { APP_TEXT } from '../../constants/app-text';
 import { getRandomTetWish } from '../../constants/tet-wishes';
 import { ConfettiService } from '../../services/confetti.service';
 import { RoomService } from '../../services/room.service';
@@ -25,6 +26,7 @@ export class RoomPage implements OnInit, OnDestroy {
   protected resultPopupDismissed = signal(false);
   protected copied = signal(false);
 
+  protected readonly t = APP_TEXT;
   protected room = this.roomService.roomData;
   protected playerName = this.roomService.playerName;
   protected isHost = this.roomService.isHost;
@@ -33,11 +35,16 @@ export class RoomPage implements OnInit, OnDestroy {
 
   protected envelopes = computed(() => this.room()?.envelopes ?? []);
 
+  /** Leaderboard from DB when present; else derived from players. Items have id for stable track. */
   protected players = computed(() => {
     const room = this.room();
     if (!room) return [];
-    return Object.values(room.players)
-      .sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0));
+    if (room.leaderboard?.length) {
+      return room.leaderboard.map((e) => ({ id: e.id, name: e.name, amount: e.amount }));
+    }
+    return Object.entries(room.players)
+      .sort(([, a], [, b]) => (b.amount ?? 0) - (a.amount ?? 0))
+      .map(([id, p]) => ({ id, name: p.name, amount: p.amount }));
   });
 
   protected openedCount = computed(() =>
@@ -51,15 +58,15 @@ export class RoomPage implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.roomCode = this.route.snapshot.paramMap.get('code') ?? '';
-    if (!this.roomCode || !this.roomService.playerName()) {
+    if (!this.roomCode) {
       this.router.navigate(['/']);
       return;
     }
+    // Subscribe first; RoomService will rehydrate session if user is already in room (so leaderboard shows their amount when accessing later)
     this.roomService.subscribeToRoom(this.roomCode);
   }
 
   ngOnDestroy(): void {
-    this.confetti.stop();
     this.roomService.unsubscribeRoom();
   }
 
@@ -98,7 +105,7 @@ export class RoomPage implements OnInit, OnDestroy {
   }
 
   protected formatVND(amount: number | null): string {
-    if (amount === null) return '---';
+    if (amount === null) return this.t.room.amountPlaceholder;
     return amount.toLocaleString('vi-VN');
   }
 }
