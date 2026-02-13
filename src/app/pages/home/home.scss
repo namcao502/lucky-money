@@ -1,0 +1,304 @@
+$gold: #ffd700;
+$gold-light: #ffec8b;
+$red-deep: #8b0000;
+
+.home {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 48px 16px;
+  text-align: center;
+  position: relative;
+}
+
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.deco {
+  font-size: 0.75rem;
+  color: $gold;
+  opacity: 0.8;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+}
+
+.title {
+  font-family: 'Dancing Script', cursive;
+  font-size: 3rem;
+  font-weight: 700;
+  color: $gold;
+  text-shadow:
+    0 0 20px rgba(255, 215, 0, 0.35),
+    0 2px 12px rgba(0, 0, 0, 0.4);
+  line-height: 1.2;
+}
+
+.title-underline {
+  width: 120px;
+  height: 3px;
+  margin: 12px auto 0;
+  background: linear-gradient(90deg, transparent, $gold, transparent);
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: $gold-light;
+  margin-top: 8px;
+  opacity: 0.9;
+  margin-bottom: 40px;
+}
+
+// --- Menu cards ---
+.card-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 2px solid rgba($gold, 0.4);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  color: #fff;
+  font-family: inherit;
+  position: relative;
+  overflow: visible;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, $gold, transparent);
+    opacity: 0.5;
+  }
+
+  /* Corner brackets */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba($gold, 0.35);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: scale(1.03);
+    border-color: $gold;
+    background: rgba(0, 0, 0, 0.3);
+    box-shadow: 0 4px 24px rgba(255, 215, 0, 0.2);
+  }
+}
+
+.card-icon {
+  font-size: 2.5rem;
+}
+
+.card-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: $gold;
+}
+
+.card-desc {
+  font-size: 0.85rem;
+  color: $gold-light;
+  opacity: 0.8;
+}
+
+// --- Form card ---
+.form-card {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba($gold, 0.3);
+  border-radius: 16px;
+  padding: 28px 24px;
+  text-align: left;
+  position: relative;
+
+  &--deco {
+    border: 2px solid rgba($gold, 0.4);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, $gold, transparent);
+      border-radius: 0 0 4px 4px;
+      opacity: 0.6;
+    }
+
+    /* Inner frame (corner bracket effect) */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba($gold, 0.25);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+  }
+}
+
+.form-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.6rem;
+  color: $gold;
+  text-align: center;
+  margin-bottom: 20px;
+  text-shadow: 0 0 16px rgba(255, 215, 0, 0.3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.field-label {
+  font-size: 0.8rem;
+  color: $gold-light;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.field-input {
+  padding: 10px 14px;
+  border: 1px solid rgba($gold, 0.3);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: $gold;
+  }
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  option {
+    background: $red-deep;
+    color: #fff;
+  }
+}
+
+.room-code-input {
+  text-transform: uppercase;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-align: center;
+}
+
+.error {
+  color: #ff6b6b;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+// --- Buttons ---
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.btn {
+  flex: 1;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s;
+
+  &:hover:not(:disabled) {
+    transform: scale(1.03);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, $gold 0%, $gold-light 100%);
+  color: $red-deep;
+  box-shadow: 0 2px 12px rgba(255, 215, 0, 0.2);
+  transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 4px 20px rgba(255, 215, 0, 0.35);
+  }
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: $gold-light;
+  border: 1px solid rgba($gold, 0.3);
+}
+
+// --- Footer ---
+.home-footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-footer-line {
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba($gold, 0.5), transparent);
+  border-radius: 1px;
+}
+
+.home-footer-text {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.2rem;
+  color: $gold-light;
+  opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+  .title {
+    font-size: 2.2rem;
+  }
+
+  .home {
+    padding: 32px 16px;
+  }
+
+  .home-footer {
+    margin-top: 36px;
+  }
+}

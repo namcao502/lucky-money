@@ -1,0 +1,74 @@
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --red-deep: #8b0000;
+  --red-primary: #cc0000;
+  --red-bright: #dc143c;
+  --red-tet: #b22222;
+  --red-tet-light: #c41e3a;
+  --gold: #ffd700;
+  --gold-light: #ffec8b;
+  --gold-dark: #b8860b;
+}
+
+html,
+body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #fff;
+  min-height: 100vh;
+  /* Tết Nguyên Đán style: rich red + gold lattice + vignette */
+  background:
+    /* Vignette */
+    radial-gradient(ellipse 90% 85% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.35) 100%),
+    /* Gold diagonal lattice (traditional Tết pattern) */
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 48px,
+      rgba(255, 215, 0, 0.06) 48px,
+      rgba(255, 215, 0, 0.06) 50px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 48px,
+      rgba(255, 215, 0, 0.05) 48px,
+      rgba(255, 215, 0, 0.05) 50px
+    ),
+    /* Gold dot accents */
+    radial-gradient(circle, rgba(255, 215, 0, 0.07) 1.5px, transparent 1.5px),
+    /* Warm gold glow corners */
+    radial-gradient(ellipse 80% 60% at 15% 15%, rgba(255, 236, 139, 0.12) 0%, transparent 45%),
+    radial-gradient(ellipse 70% 50% at 85% 85%, rgba(255, 215, 0, 0.1) 0%, transparent 45%),
+    /* Base: deep red gradient */
+    linear-gradient(
+      160deg,
+      #6b0000 0%,
+      var(--red-deep) 15%,
+      var(--red-tet) 35%,
+      var(--red-bright) 55%,
+      var(--red-tet) 75%,
+      var(--red-deep) 90%,
+      #5a0000 100%
+    );
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    24px 24px,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  background-attachment: fixed;
+}

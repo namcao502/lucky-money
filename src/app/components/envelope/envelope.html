@@ -1,0 +1,36 @@
+<div
+  class="envelope-wrapper"
+  [class.opened]="data().isOpened"
+  [class.flipping]="isFlipping()"
+  [class.disabled]="disabled() && !data().isOpened"
+  (click)="open($event)"
+>
+  <div class="envelope-inner">
+    <!-- Front face -->
+    <div class="envelope-front">
+      <div class="envelope-flap"></div>
+      <div class="envelope-body">
+        <div class="seal"></div>
+        <div class="fu-character">Tết</div>
+        <div class="envelope-bottom-decoration"></div>
+      </div>
+    </div>
+
+    <!-- Back face (opened) -->
+    <div class="envelope-back">
+      <span class="opened-badge" aria-hidden="true">Đã mở</span>
+      <div class="amount-display">
+        <span class="amount-value">{{ formatAmount(data().amount) }}</span>
+        <span class="amount-currency">VND</span>
+        <div class="amount-display-footer">
+          @if (data().openedBy) {
+            <span class="opened-by">{{ data().openedBy }}</span>
+          }
+          @if (data().wish) {
+            <span class="envelope-wish">{{ data().wish }}</span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

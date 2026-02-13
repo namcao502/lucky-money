@@ -1,0 +1,119 @@
+<div class="room-page">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-deco">
+      <span class="header-deco-dot"></span>
+      <span class="header-deco-line"></span>
+      <h1 class="title">Chúc Mừng Năm Mới</h1>
+      <span class="header-deco-line"></span>
+      <span class="header-deco-dot"></span>
+    </div>
+    <div class="title-underline"></div>
+
+    <div class="room-info">
+      <span class="room-label">Mã phòng</span>
+      <button class="room-code" (click)="copyRoomCode()">
+        {{ roomCode }}
+        <span class="copy-hint">{{ copied() ? 'Đã copy!' : 'Copy' }}</span>
+      </button>
+    </div>
+
+    <p class="player-greeting">
+      Xin chào, <strong>{{ playerName() }}</strong>!
+    </p>
+    @if (roomService.isViewOnly()) {
+      <p class="viewer-notice">Bạn đang xem — tất cả bao đã được mở</p>
+    }
+  </header>
+
+  @if (room()) {
+    <!-- Result popup (after opening an envelope) -->
+    @if (myAmount() !== null && !resultPopupDismissed()) {
+      <div class="result-popup-backdrop" (click)="closeResultPopup()" role="button" tabindex="0" (keydown.enter)="closeResultPopup()" (keydown.space)="closeResultPopup()">
+        <div class="result-popup" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="result-popup-title" aria-modal="true">
+          <button type="button" class="result-popup-close" (click)="closeResultPopup()" aria-label="Đóng">×</button>
+          <div class="result-banner result-banner--popup" id="result-popup-title">
+            <span class="result-banner-strip result-banner-strip--top"></span>
+            <span class="result-label">Bạn nhận được</span>
+            <span class="result-amount">{{ formatVND(myAmount()) }}đ</span>
+            @if (resultWish()) {
+              <span class="result-wish">{{ resultWish() }}</span>
+            }
+            <span class="result-banner-strip result-banner-strip--bottom"></span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Inline result summary (after closing popup) -->
+    @if (myAmount() !== null && resultPopupDismissed()) {
+      <div class="result-inline">
+        <span class="result-label">Bạn nhận được</span>
+        <span class="result-amount-inline">{{ formatVND(myAmount()) }}đ</span>
+      </div>
+    }
+
+    <!-- Stats -->
+    <div class="stats-wrap">
+    <div class="stats stats--deco">
+      <div class="stat-item">
+        <span class="stat-label">Người chơi</span>
+        <span class="stat-value">{{ players().length }}</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-label">Đã mở</span>
+        <span class="stat-value">{{ openedCount() }} / {{ envelopes().length }}</span>
+      </div>
+    </div>
+    </div>
+
+    <!-- Envelope grid -->
+    <div class="envelope-grid-wrapper">
+      <div class="envelope-grid">
+      @for (envelope of envelopes(); track envelope.id) {
+        <app-envelope
+          [data]="envelope"
+          [disabled]="hasOpened()"
+          (opened)="onEnvelopeOpened($event)"
+        />
+      }
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="leaderboard leaderboard--deco">
+      <h2 class="leaderboard-title">Bảng xếp hạng</h2>
+      <div class="leaderboard-list">
+        @for (player of players(); track player.name; let i = $index) {
+          <div class="leaderboard-row" [class.highlight]="!roomService.isViewOnly() && player.name === playerName()">
+            <span class="rank">{{ i + 1 }}</span>
+            <span class="player-name">{{ player.name }}</span>
+            <span class="player-amount">
+              @if (player.amount !== null) {
+                {{ formatVND(player.amount) }}đ
+              } @else {
+                Chưa mở
+              }
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Host actions -->
+    @if (isHost() && allOpened()) {
+      <button class="reset-btn" (click)="resetRoom()">
+        Chơi lại
+      </button>
+    }
+  } @else {
+    <div class="loading">Đang tải phòng...</div>
+  }
+
+  <footer class="room-footer">
+    <span class="room-footer-line"></span>
+    <p class="room-footer-text">Chúc mừng năm mới — Lì xì vui vẻ</p>
+  </footer>
+  <button class="back-btn" (click)="goHome()">Về trang chủ</button>
+</div>
