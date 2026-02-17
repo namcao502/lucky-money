@@ -3,9 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { APP_TEXT } from '../../constants/app-text';
 import { AuthService } from '../../services/auth.service';
-import { RoomService } from '../../services/room.service';
-
-const LAST_ROOM_CODE_KEY = 'luckMoneyLastRoomCode';
+import { RoomService, RoomError, RoomErrorType } from '../../services/room.service';
 
 @Component({
   selector: 'app-home',
@@ -46,10 +44,6 @@ export class HomePage implements OnInit {
   async signOut(): Promise<void> {
     await this.auth.signOut();
     this.router.navigate(['/login']);
-  }
-
-  private saveLastRoomCode(code: string): void {
-    if (code) localStorage.setItem(LAST_ROOM_CODE_KEY, code);
   }
 
   goBack(): void {
@@ -93,14 +87,28 @@ export class HomePage implements OnInit {
 
     try {
       const code = await this.roomService.createRoom(count, name, roomName, amounts);
-      this.saveLastRoomCode(code);
       this.router.navigate(['/room', code]);
     } catch (e) {
-      this.error.set(
-        e instanceof Error && e.message === 'ROOM_NAME_EXISTS'
-          ? this.t.home.errorRoomNameExists
-          : this.t.home.errorCreateRoom
-      );
+      if (e instanceof RoomError) {
+        switch (e.type) {
+          case RoomErrorType.ROOM_NAME_EXISTS:
+            this.error.set(this.t.home.errorRoomNameExists);
+            break;
+          case RoomErrorType.NETWORK:
+            this.error.set('Lỗi kết nối. Vui lòng kiểm tra internet.');
+            break;
+          case RoomErrorType.PERMISSION:
+            this.error.set('Lỗi quyền truy cập. Vui lòng đăng nhập lại.');
+            break;
+          case RoomErrorType.ROOM_CODE_GENERATION_FAILED:
+            this.error.set('Không thể tạo mã phòng. Vui lòng thử lại.');
+            break;
+          default:
+            this.error.set(this.t.home.errorCreateRoom);
+        }
+      } else {
+        this.error.set(this.t.home.errorCreateRoom);
+      }
       this.loading.set(false);
     }
   }

@@ -4,7 +4,7 @@ import { EnvelopeComponent } from '../../components/envelope/envelope';
 import { APP_TEXT } from '../../constants/app-text';
 import { getRandomTetWish } from '../../constants/tet-wishes';
 import { ConfettiService } from '../../services/confetti.service';
-import { RoomService } from '../../services/room.service';
+import { RoomService, RoomError, RoomErrorType } from '../../services/room.service';
 
 @Component({
   selector: 'app-room',
@@ -25,6 +25,8 @@ export class RoomPage implements OnInit, OnDestroy {
   /** When true, the result popup is hidden (user closed it). */
   protected resultPopupDismissed = signal(false);
   protected copied = signal(false);
+  protected error = signal('');
+  protected resetError = signal('');
 
   protected readonly t = APP_TEXT;
   protected room = this.roomService.roomData;
@@ -73,21 +75,57 @@ export class RoomPage implements OnInit, OnDestroy {
   async onEnvelopeOpened(envelopeIndex: number): Promise<void> {
     if (this.hasOpened()) return;
 
-    const wish = getRandomTetWish();
-    const amount = await this.roomService.openEnvelope(this.roomCode, envelopeIndex, wish);
-    if (amount !== null) {
-      this.myAmount.set(amount);
-      this.resultWish.set(wish);
-      this.resultPopupDismissed.set(false);
+    this.error.set('');
+    try {
+      const wish = getRandomTetWish();
+      const amount = await this.roomService.openEnvelope(this.roomCode, envelopeIndex, wish);
+      if (amount !== null) {
+        this.myAmount.set(amount);
+        this.resultWish.set(wish);
+        this.resultPopupDismissed.set(false);
+      }
+    } catch (e) {
+      if (e instanceof RoomError) {
+        switch (e.type) {
+          case RoomErrorType.NETWORK:
+            this.error.set('Lỗi kết nối. Vui lòng thử lại.');
+            break;
+          case RoomErrorType.PERMISSION:
+            this.error.set('Lỗi quyền truy cập.');
+            break;
+          default:
+            this.error.set('Không thể mở bao lì xì. Vui lòng thử lại.');
+        }
+      } else {
+        this.error.set('Không thể mở bao lì xì. Vui lòng thử lại.');
+      }
     }
   }
 
   async resetRoom(): Promise<void> {
-    const count = this.envelopes().length || 16;
-    await this.roomService.resetRoom(this.roomCode, count);
-    this.myAmount.set(null);
-    this.resultWish.set('');
-    this.resultPopupDismissed.set(false);
+    this.resetError.set('');
+    try {
+      const count = this.envelopes().length || 16;
+      await this.roomService.resetRoom(this.roomCode, count);
+      this.myAmount.set(null);
+      this.resultWish.set('');
+      this.resultPopupDismissed.set(false);
+    } catch (e) {
+      if (e instanceof RoomError) {
+        switch (e.type) {
+          case RoomErrorType.NETWORK:
+            this.resetError.set('Lỗi kết nối. Vui lòng thử lại.');
+            break;
+          case RoomErrorType.PERMISSION:
+            this.resetError.set('Bạn không có quyền reset phòng.');
+            break;
+          default:
+            this.resetError.set('Không thể reset phòng. Vui lòng thử lại.');
+        }
+      } else {
+        this.resetError.set('Không thể reset phòng. Vui lòng thử lại.');
+      }
+    }
   }
 
   closeResultPopup(): void {
